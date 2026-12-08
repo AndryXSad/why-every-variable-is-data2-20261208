@@ -35,6 +35,10 @@ LINE = _VOICE + _PREMISE + _TURN
 # UTF-8 text of 1 to 200 characters that is not only white space.
 MAX_CHARS = 200
 
+# The output file name is fixed by the harness; keep it a named constant
+# so the write below cannot drift from the documented file name.
+OUTPUT_FILENAME = "entry.txt"
+
 
 def _check(line: str) -> None:
     if not 1 <= len(line) <= MAX_CHARS:
@@ -44,11 +48,16 @@ def _check(line: str) -> None:
     line.encode("utf-8")  # raises if the text is not valid UTF-8
 
 
-def main() -> None:
-    _check(LINE)
+def _output_path() -> str:
+    """Resolve the entry path from the harness-provided output dir."""
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    path = os.path.join(out_dir, "entry.txt")
+    return os.path.join(out_dir, OUTPUT_FILENAME)
+
+
+def main() -> None:
+    _check(LINE)
+    path = _output_path()
     with open(path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(LINE)
     print(f"wrote {len(LINE)} characters to {path}")
